@@ -16,6 +16,7 @@ Source for https://install.wiscovitch.org: copy/paste steps for setting up a fre
 - Inside includes, keep Markdown at column 0 and fenced blocks on their own lines, since Liquid output is fed to kramdown as-is.
 - `_layouts/default.html` is the page wrapper: styles (light/dark via `prefers-color-scheme`), back link, h1, section bar and the copy-button script.
 - `_config.yml` is Jekyll config: default layout for every page, the `jekyll-redirect-from` plugin, and `exclude:` to keep repo-only files off the site.
+- `ssh.ps1` (`irm https://install.wiscovitch.org/ssh.ps1 | iex`) is a stub, published as it is: it runs `tools/ssh-on.ps1` of the public repo `leewiscovitch/wiscokit`. Change the script there, not here.
 - `CNAME` sets the custom domain. Don't remove it or Pages drops the domain.
 
 ## Rules
