@@ -91,5 +91,13 @@ foreach ($f in Get-ChildItem -Path $Dir -Filter *.powershell | Sort-Object Name)
         default { Add-Result $name 'fail' "exit $LASTEXITCODE" }
     }
 }
+# The page's own keys, before test.yml adds its throwaway key (check_windows.ps1 does this for the VMs)
+if ($Target -eq 'ci') {
+    $trusted = @(Get-Content "$env:ProgramData\ssh\administrators_authorized_keys" -ErrorAction SilentlyContinue |
+        Where-Object { $_ -match '^(ssh|ecdsa|sk)-' }).Count
+    if ($trusted) { Add-Result 'check-authorized-keys' 'pass' "$trusted keys" }
+    else { Add-Result 'check-authorized-keys' 'fail' '0 keys: does github.com/<github_user>.keys list any?' }
+}
+
 # Pass/fail is decided by summarize.py from results.tsv, not by this script's exit code
 exit 0

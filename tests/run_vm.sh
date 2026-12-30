@@ -60,7 +60,7 @@ check sudoers      "passwordless sudo from /etc/sudoers.d/tech" 'sudo -n test -f
 check timezone     "time zone is America/New_York"              'test "$(timedatectl show -p Timezone --value)" = America/New_York'
 check ntp          "network time sync on"                        'test "$(timedatectl show -p NTP --value)" = yes'
 check sshd         "SSH server enabled and running"              'systemctl is-enabled ssh 2>/dev/null || systemctl is-enabled sshd; systemctl is-active ssh 2>/dev/null || systemctl is-active sshd'
-check github-keys  "GitHub keys in authorized_keys"              'test "$(curl -fsSL https://github.com/'"${GITHUB_KEYS_USER:-leewiscovitch}"'.keys | grep -c .)" -le "$(grep -c "^ssh-" ~/.ssh/authorized_keys)"'
+check github-keys  "GitHub keys in authorized_keys"              'n=$(curl -fsSL https://github.com/'"${GITHUB_KEYS_USER:-leewiscovitch}"'.keys | grep -c .); echo "GitHub lists $n keys"; test "$n" -gt 0 && test "$n" -le "$(grep -cE "^(ssh|ecdsa|sk)-" ~/.ssh/authorized_keys)"'
 check ssh-config   "ssh client config: accept-new"               'ssh -G example.com | grep -qx "stricthostkeychecking accept-new"'
 check git-identity "git name/email from the prompts"             'test "$(git config --global user.name)" = "CI Test" && test "$(git config --global user.email)" = ci@example.com'
 check packages     "page packages installed (git, micro, htop)"  'command -v git && command -v micro && command -v htop'

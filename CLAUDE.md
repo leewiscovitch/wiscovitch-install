@@ -38,6 +38,8 @@ The script tries `navigator.clipboard.writeText`, falls back to a hidden textare
 - The Windows page on `windows-latest` (Windows Server) via `tests/run_windows.ps1`, in Windows PowerShell 5.1 (a pwsh step shell gets killed when the page upgrades PowerShell 7). Each block's statements are checked for native exit codes; benign winget codes pass. Skipped there: Windows Update install, Store scan, `winget upgrade --all`, Explorer restart. The SSH check passes when sshd accepts the key; GitHub runners can't start the SSH session itself.
 - `tests/summarize.py` writes a per-block table to the job summary; blocks and logs are uploaded as artifacts.
 
+The tests use the live `github.com/<github_user>.keys`. `check-authorized-keys` fails when that list is empty, on purpose: the page then trusts no key. The blocks that fetch it must leave a machine's keys alone when it's empty or can't be fetched; `tests/key_blocks_test.sh` (run by hand, no site needed) checks that.
+
 When adding a step that can't run in CI, add a skip rule in the runner with a reason rather than weakening the step on the page. Placeholders like `<NAME>` break PowerShell parsing (`<` is reserved); describe them in text instead of inside a PowerShell block.
 
 ## Proxmox VM tests

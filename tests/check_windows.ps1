@@ -14,7 +14,7 @@ function Reg($path, $name) { (Get-ItemProperty -Path $path -Name $name).$name }
 $pwshPath = "$env:ProgramFiles\PowerShell\7\pwsh.exe"
 $wt = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
 $keys = "$env:ProgramData\ssh\administrators_authorized_keys"
-$github = @((Invoke-RestMethod https://github.com/leewiscovitch.keys) -split "`n" | Where-Object { $_ -match '^ssh-' })
+$github = @((Invoke-RestMethod https://github.com/leewiscovitch.keys) -split "`n" | Where-Object { $_ -match '^(ssh|ecdsa|sk)-' })
 
 Check execution-policy 'LocalMachine execution policy is Bypass'      { (Get-ExecutionPolicy -Scope LocalMachine) -eq 'Bypass' }
 Check timezone        'time zone is Eastern Standard Time'             { (Get-TimeZone).Id -eq 'Eastern Standard Time' }
@@ -30,7 +30,7 @@ Check sshd            'sshd running and automatic'                     { $s = Ge
 Check ssh-firewall    'SSH firewall rule allows any profile'           { $r = @(Get-NetFirewallRule -DisplayName 'OpenSSH SSH Server*'); $r.Count -gt 0 -and @($r | Where-Object Profile -ne 'Any').Count -eq 0 }
 Check network-private 'network marked Private'                         { @(Get-NetConnectionProfile | Where-Object NetworkCategory -ne 'Private').Count -eq 0 }
 Check ssh-shell       'SSH default shell is PowerShell 7'              { (Reg 'HKLM:\SOFTWARE\OpenSSH' DefaultShell) -eq $pwshPath }
-Check github-keys     "all $($github.Count) GitHub keys trusted"       { $have = Get-Content $keys; @($github | Where-Object { $have -notcontains $_.Trim() }).Count -eq 0 }
+Check github-keys     "all $($github.Count) GitHub keys trusted"       { $have = Get-Content $keys; $github.Count -gt 0 -and @($github | Where-Object { $have -notcontains $_.Trim() }).Count -eq 0 }
 Check keys-acl        'admin keys file limited to Administrators/SYSTEM' { $a = (Get-Acl $keys).Access | ForEach-Object { $_.IdentityReference.Value }; @($a | Where-Object { $_ -notin 'BUILTIN\Administrators', 'NT AUTHORITY\SYSTEM' }).Count -eq 0 }
 Check ssh-config      'ssh client config: accept-new, known hosts NUL' { $c = Get-Content "$HOME\.ssh\config" -Raw; $c -match 'StrictHostKeyChecking=accept-new' -and $c -match 'UserKnownHostsFile=NUL' }
 Check dark-theme      'dark theme for apps and Windows'                { (Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' AppsUseLightTheme) -eq 0 -and (Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' SystemUsesLightTheme) -eq 0 }

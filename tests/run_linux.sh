@@ -98,6 +98,11 @@ if command -v sshd >/dev/null || [ -x /usr/sbin/sshd ]; then
         printf 'check-sshd-config\tfail\tsshd -t\n' >> "$results"
     fi
 fi
-keys=$(grep -c '^ssh-' /home/$user/.ssh/authorized_keys 2>/dev/null || echo 0)
-printf 'check-authorized-keys\t%s\t%s keys\n' "$([ "$keys" -gt 0 ] && echo pass || echo fail)" "$keys" >> "$results"
+# grep -c prints 0 itself when nothing matches; it prints nothing only without the file
+keys=$(grep -cE '^(ssh|ecdsa|sk)-' /home/$user/.ssh/authorized_keys 2>/dev/null)
+if [ "${keys:-0}" -gt 0 ]; then
+    printf 'check-authorized-keys\tpass\t%s keys\n' "$keys" >> "$results"
+else
+    printf 'check-authorized-keys\tfail\t0 keys: does github.com/<github_user>.keys list any?\n' >> "$results"
+fi
 chmod -R a+rw "$dir"
