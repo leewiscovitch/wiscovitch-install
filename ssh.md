@@ -68,16 +68,24 @@ The key also works for `git`{:.cmd} over SSH to GitHub.
 
 Each OS page's **Configure** section installs the SSH server and trusts your GitHub keys: [Windows]({{ '/windows/#configure' | relative_url }}) · [Ubuntu Desktop]({{ '/ubuntu/desktop/#configure' | relative_url }}) · [Ubuntu Server]({{ '/ubuntu/server/#configure' | relative_url }}) · [Fedora]({{ '/fedora/#configure' | relative_url }}) · [Alma/Rocky]({{ '/alma/#configure' | relative_url }}) · [CachyOS]({{ '/cachyos/#configure' | relative_url }}).
 
-After publishing a new key, or deleting one from GitHub, refresh machines that are already set up by fetching the list again. Both commands **replace** the file with the current list, so deleted keys are removed too (and any key you added by hand, outside GitHub). On Linux:
+After publishing a new key, or deleting one from GitHub, refresh machines that are already set up by fetching the list again. Both commands **replace** the file with the current list, so deleted keys are removed too (and any key you added by hand, outside GitHub). If the list is empty or can't be fetched, they change nothing: an empty file would lock out every key. On Linux:
 
 ```bash
-curl -fsSL https://github.com/{{ site.github_user }}.keys > ~/.ssh/authorized_keys
+new=$(curl -fsSL https://github.com/{{ site.github_user }}.keys) &&\
+[ -n "$new" ] &&\
+echo "$new" > ~/.ssh/authorized_keys ||\
+echo "No keys at github.com/{{ site.github_user }}.keys; nothing was changed."
 ```
 
 On Windows (elevated PowerShell):
 
 ```powershell
-Invoke-RestMethod https://github.com/{{ site.github_user }}.keys | Set-Content -Path "$env:ProgramData\ssh\administrators_authorized_keys"
+$new = "$(Invoke-RestMethod https://github.com/{{ site.github_user }}.keys)".Trim()
+if ($new) {
+    Set-Content -Path "$env:ProgramData\ssh\administrators_authorized_keys" -Value $new
+} else {
+    Write-Warning "No keys at github.com/{{ site.github_user }}.keys; nothing was changed."
+}
 ```
 
 To only **add** keys that are new on GitHub and keep everything else in the file (keys added by hand, like one for a tool or an automation), on Linux:

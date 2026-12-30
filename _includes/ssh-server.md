@@ -28,9 +28,16 @@ Trust the keys published at [github.com/{{ site.github_user }}.keys](https://git
 
 ```powershell
 $keys = "$env:ProgramData\ssh\administrators_authorized_keys"
-Invoke-RestMethod https://github.com/{{ site.github_user }}.keys | Add-Content -Path $keys
-icacls.exe $keys /inheritance:r /grant "Administrators:F" /grant "SYSTEM:F"
+$new = "$(Invoke-RestMethod https://github.com/{{ site.github_user }}.keys)".Trim()
+if ($new) {
+    Add-Content -Path $keys -Value $new
+    icacls.exe $keys /inheritance:r /grant "Administrators:F" /grant "SYSTEM:F"
+} else {
+    Write-Warning "No keys at github.com/{{ site.github_user }}.keys; nothing was changed."
+}
 ```
+
+If it warns that there are no keys, the GitHub account lists none: [publish one]({{ '/ssh/#publish-the-key' | relative_url }}) and run this again, or [copy a key directly]({{ '/ssh/#copy-a-key-directly' | relative_url }}). Until then only the password logs in.
 {%- else -%}
 Accept SSH logins with your keys ([how keys work]({{ '/ssh/' | relative_url }})). Install and start the SSH server:
 
@@ -55,9 +62,15 @@ Trust the keys published at [github.com/{{ site.github_user }}.keys](https://git
 ```bash
 mkdir -p ~/.ssh
 chmod 700 ~/.ssh
-curl -fsSL https://github.com/{{ site.github_user }}.keys >> ~/.ssh/authorized_keys
+touch ~/.ssh/authorized_keys
 chmod 600 ~/.ssh/authorized_keys
+new=$(curl -fsSL https://github.com/{{ site.github_user }}.keys) &&\
+[ -n "$new" ] &&\
+echo "$new" >> ~/.ssh/authorized_keys ||\
+echo "No keys at github.com/{{ site.github_user }}.keys; nothing was changed."
 ```
 
 {% include no-output.md %}
+
+If it says there are no keys, the GitHub account lists none: [publish one]({{ '/ssh/#publish-the-key' | relative_url }}) and run this again, or [copy a key directly]({{ '/ssh/#copy-a-key-directly' | relative_url }}). Until then only the password logs in.
 {%- endif %}
